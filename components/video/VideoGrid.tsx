@@ -1,3 +1,5 @@
+'use client'
+
 import { type Video } from '@/types'
 import { VideoCard } from './VideoCard'
 import { SkeletonVideoGrid } from '@/components/common/SkeletonCard'
