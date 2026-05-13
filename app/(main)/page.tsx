@@ -67,8 +67,10 @@ export default async function HomePage({
         <HeroSection video={featured[0] as Video} />
       )}
 
-      {/* Category filter */}
-      <CategoryTabs currentSort={sort} currentCategory={category} />
+      {/* Category filter — Suspense required by Next.js for useSearchParams() */}
+      <Suspense fallback={<div className="h-20" />}>
+        <CategoryTabs currentSort={sort} currentCategory={category} />
+      </Suspense>
 
       {/* Video grid */}
       <Suspense fallback={<SkeletonVideoGrid />}>
