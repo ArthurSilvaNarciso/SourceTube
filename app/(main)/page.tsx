@@ -7,22 +7,34 @@ import { HeroSection } from '@/components/video/HeroSection'
 import type { Video } from '@/types'
 
 async function VideoFeed({ sort }: { sort: string }) {
-  const supabase = await createClient()
+  try {
+    const supabase = await createClient()
 
-  const { data: videos } = await supabase
-    .from('videos')
-    .select('*, profiles(*)')
-    .eq('status', 'published')
-    .order(sort === 'popular' ? 'views' : 'created_at', { ascending: false })
-    .limit(20)
+    const { data: videos, error } = await supabase
+      .from('videos')
+      .select('*, profiles(*)')
+      .eq('status', 'published')
+      .order(sort === 'popular' ? 'views' : 'created_at', { ascending: false })
+      .limit(20)
 
-  return (
-    <VideoGrid
-      videos={(videos as Video[]) ?? []}
-      emptyTitle="No videos yet"
-      emptyDescription="Be the first to upload a video to SourceTube!"
-    />
-  )
+    if (error) console.error('VideoFeed error:', error.message)
+
+    return (
+      <VideoGrid
+        videos={(videos as Video[]) ?? []}
+        emptyTitle="No videos yet"
+        emptyDescription="Be the first to upload a video to SourceTube!"
+      />
+    )
+  } catch {
+    return (
+      <VideoGrid
+        videos={[]}
+        emptyTitle="No videos yet"
+        emptyDescription="Be the first to upload a video to SourceTube!"
+      />
+    )
+  }
 }
 
 export default async function HomePage({
@@ -34,15 +46,19 @@ export default async function HomePage({
   const sort = params.sort ?? 'newest'
   const category = params.category
 
-  const supabase = await createClient()
-  let query = supabase
-    .from('videos')
-    .select('*, profiles(*)')
-    .eq('status', 'published')
-    .order('views', { ascending: false })
-    .limit(1)
-
-  const { data: featured } = await query
+  let featured: Video[] | null = null
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('videos')
+      .select('*, profiles(*)')
+      .eq('status', 'published')
+      .order('views', { ascending: false })
+      .limit(1)
+    featured = data as Video[]
+  } catch {
+    // featured stays null — hero section won't render
+  }
 
   return (
     <div className="space-y-8">
